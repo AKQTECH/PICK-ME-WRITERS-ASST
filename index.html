@@ -5716,7 +5716,39 @@ body:not(.pwa-build) [data-checklist-drop=true] { box-shadow:inset 0 2px #E9AFCC
 .pp-table td>details[open] { min-width:260px; }
 .pp-table td>details .pp-fields { grid-template-columns:minmax(220px,1fr); }
 .pp-table td>details .pp-fields>label { min-width:0; }
-.pp-contacts td:first-child { min-width:72px; }
+.pp-contact-workspace { container:pp-contacts / inline-size; min-width:0; }
+.pp-contacts { table-layout:fixed; min-width:760px; }
+.pp-contacts[data-section=financiers] { min-width:1100px; }
+.pp-contacts .pp-contact-order,.pp-contacts .pp-contact-archive { width:40px; min-width:40px; }
+.pp-contacts th[data-field=status] { width:176px; }
+.pp-contacts th[data-field=notes] { width:160px; }
+.preproduction-workspace .pp-contacts textarea.pp-contact-text { border:0 !important; border-bottom:1px solid var(--pp-line) !important; border-radius:0 !important; min-height:40px; overflow:hidden; resize:none; overflow-wrap:anywhere; }
+.pp-contacts td>details,.pp-contacts td>details[open] { min-width:0; }
+.pp-contacts td>details .pp-fields { grid-template-columns:minmax(0,1fr); }
+.pp-contacts td[data-label]::before { display:none; }
+body.pwa-build .pp-contacts .pp-contact-order { width:108px; min-width:108px; }
+body.pwa-build .pp-contacts .pp-contact-archive { width:60px; min-width:60px; }
+@container pp-contacts (max-width:760px) {
+  .pp-contact-workspace .pp-table-scroll { overflow:visible; }
+  .pp-contacts,.pp-contacts[data-section=financiers] { display:block; min-width:0; }
+  .pp-contacts thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .pp-contacts tbody { display:block; }
+  .pp-contacts tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; padding:16px 0 24px; border-bottom:1px solid var(--pp-line); }
+  .pp-contacts tbody td { min-width:0; width:auto; padding:0; border:0; }
+  .pp-contacts tbody .pp-contact-order { grid-column:1; grid-row:1; }
+  .pp-contacts tbody .pp-contact-archive { grid-column:2; grid-row:1; justify-self:end; }
+  .pp-contacts tbody td[data-field=name] { grid-column:1; }
+  .pp-contacts tbody td[data-field=notes] { grid-column:1 / -1; }
+  .pp-contacts tbody td[data-label]::before { display:block; content:attr(data-label); color:var(--pp-pink); font-size:11px; font-weight:800; text-transform:uppercase; margin-bottom:6px; }
+  .preproduction-workspace .pp-contacts td>select,.preproduction-workspace .pp-contacts td>input:not([type=checkbox]) { min-width:0; }
+  body.pwa-build .pp-contacts tbody tr { grid-template-columns:minmax(0,1fr); }
+  body.pwa-build .pp-contacts tbody .pp-contact-order { grid-column:1; }
+  body.pwa-build .pp-contacts tbody .pp-contact-archive { grid-column:1; }
+}
+@container pp-contacts (max-width:420px) {
+  .pp-contacts tbody tr { grid-template-columns:minmax(0,1fr); }
+  .pp-contacts tbody .pp-contact-archive { grid-column:1; }
+}
 .pp-fields { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px 22px; margin:18px 0 24px; }
 .pp-fields label { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; }
 .pp-fields label>span { font-size:11px; font-weight:800; text-transform:uppercase; color:var(--pp-ink); }
@@ -5969,7 +6001,7 @@ DBX.load();
 
 
 // --- SCRIPT RAIL V2 SHARED DATA LAYER ---------------------------------------
-const APP_VERSION = "1.3.9";
+const APP_VERSION = "1.3.10";
 const APP_BUILD = "PWA";
 const DEFAULT_NOTION_URL = "https://www.notion.so/3314237e26d081a887afd5c24e7c45a1";
 const PICKME_STATE_KEY = "pickme_state_v1";
@@ -16396,7 +16428,7 @@ function useChecklistDrag(onMove) {
     onClickCapture:event=>{if(suppressClick.current){event.preventDefault();event.stopPropagation();}}
   };
 }
-function PPCardTitle({value,onChange,onBlur}) {
+function PPAutoText({value,onChange,onBlur,label,className}) {
   const ref=React.useRef(null);
   const fit=React.useCallback(()=>{
     const element=ref.current;
@@ -16416,7 +16448,7 @@ function PPCardTitle({value,onChange,onBlur}) {
     document.fonts?.addEventListener('loadingdone',fit);
     return ()=>{observer.disconnect();document.fonts?.removeEventListener('loadingdone',fit);};
   },[fit]);
-  return <textarea ref={ref} className="pp-card-title" value={value} rows={1} wrap="soft" aria-label="Card title"
+  return <textarea ref={ref} className={className} value={value} rows={1} wrap="soft" aria-label={label}
     onChange={event=>onChange(event.target.value.replace(/[\r\n]+/g,' '))} onBlur={onBlur}
     onKeyDown={event=>{if(event.key==='Enter'&&!event.nativeEvent.isComposing){event.preventDefault();event.currentTarget.blur();}}} />;
 }
@@ -16449,7 +16481,7 @@ function PPCardLibrary({section,records,setRecords}) {
       onDoubleClick={event=>{if(!focus&&!event.target.closest('button,input,select,summary,.pp-card-notes,.card-table-editor,.pp-order'))focusCard(row.id);}}
       onKeyDown={event=>{if(!focus&&event.target===event.currentTarget&&event.key==='Enter'){event.preventDefault();focusCard(row.id);}}}
       onDragOver={APP_BUILD==='DESKTOP'?event=>{if(drag.current)event.preventDefault();}:undefined} onDrop={APP_BUILD==='DESKTOP'?event=>{if(drag.current){event.preventDefault();move(drag.current,row.id);drag.current=null;}}:undefined}>
-      <header><PPCardTitle value={row.title} onChange={value=>patch(row.id,{title:value})} onBlur={()=>{if(!row.title.trim())patch(row.id,{title:'Untitled card'});}} />
+      <header><PPAutoText className="pp-card-title" label="Card title" value={row.title} onChange={value=>patch(row.id,{title:value})} onBlur={()=>{if(!row.title.trim())patch(row.id,{title:'Untitled card'});}} />
         <div className="pp-card-tools">{!row.table&&<button className="pp-quiet" onClick={()=>convertTable(row)}>+ Table</button>}{APP_BUILD==='PWA'&&!focus&&<button className="pp-icon" title="Expand card" aria-label={'Expand '+row.title} onClick={()=>focusCard(row.id)}>↗</button>}<button className="pp-icon" title="Archive card" aria-label={'Archive '+row.title} onClick={()=>{patch(row.id,archiveFields());setFocus(null);}}><ArchiveTrayIcon /></button><PPOrder row={row} rows={rows} index={rows.indexOf(row)} onMove={move} dragRef={drag} /></div></header>
       <details className="pp-card-details" open={detailsOpen[row.id]??focus===row.id} onToggle={event=>toggleDetails(row.id,event.currentTarget.open)}>
       <summary aria-label={'Toggle '+(row.table?'details':'notes')+' for '+row.title}>{row.table?'Details':'Notes'}</summary>
@@ -16466,9 +16498,9 @@ function PPContacts({section,records,setRecords}) {
   const rows=ppActive(records).filter(row=>row.type==='contact'&&row.section===section).sort((a,b)=>(a.order||0)-(b.order||0));
   const patch=(id,change)=>setRecords(previous=>previous.map(row=>row.id===id?touchRecord(row,change):row));
   const move=(a,b)=>setRecords(previous=>ppReorder(previous,rows,a,b));
-  const columns=[ppText('name','Name'),ppText('company','Company'),ppText('specialty',section==='financiers'?'Financing type':'Role / focus'),ppText('email','Email'),ppSelect('status','Status',['Research','To approach','Contacted','In discussion','Interested','Passed']),...(section==='financiers'?[ppCash('amount','Potential amount')]:[])];
-  return <section><form className="pp-add" onSubmit={event=>{event.preventDefault();if(!name.trim())return;setRecords(previous=>[...previous,ppNew('contact',{section,name:name.trim(),company:'',email:'',specialty:'',status:'Research',amount:0,notes:'',nextStep:'',lastContact:'',order:Math.max(0,...rows.map(row=>row.order||0))+1})]);setName('');}}><input aria-label="New prospect name" placeholder={section==='financiers'?'Financier name':'Producer name'} value={name} onChange={event=>setName(event.target.value)} /><button disabled={!name.trim()}>+ {section==='financiers'?'Financier':'Producer'}</button></form>
-    <div className="pp-table-scroll"><table className="pp-table pp-contacts"><thead><tr><th aria-label="Order" />{columns.map(field=><th key={field.key}>{field.label}</th>)}<th>Notes & follow-up</th><th /></tr></thead><tbody>{rows.map((row,index)=><tr key={row.id} onDragOver={APP_BUILD==='DESKTOP'?event=>{if(drag.current)event.preventDefault();}:undefined} onDrop={APP_BUILD==='DESKTOP'?event=>{if(drag.current){event.preventDefault();move(drag.current,row.id);drag.current=null;}}:undefined}><td><PPOrder row={row} rows={rows} index={index} onMove={move} dragRef={drag} /></td>{columns.map(field=><td key={field.key}><PPField field={field} row={row} onChange={change=>patch(row.id,change)} /></td>)}<td><details><summary>{row.notes?'Notes':'Add notes'}</summary><PPFields fields={[ppText('notes','Notes',{kind:'textarea'}),ppText('nextStep','Next step'),ppText('lastContact','Last contact',{inputType:'date'})]} row={row} onChange={change=>patch(row.id,change)} /></details></td><td><button className="pp-icon" aria-label={'Archive '+row.name} title="Archive prospect" onClick={()=>patch(row.id,archiveFields())}><ArchiveTrayIcon /></button></td></tr>)}</tbody></table></div>{!rows.length&&<p className="pp-empty">No prospects yet.</p>}
+  const columns=[ppText('name','Name'),ppText('company','Company'),...(section==='financiers'?[ppText('specialty','Financing type'),ppText('email','Email')]:[]),ppSelect('status','Status',['Research','To approach','Contacted','In discussion','Interested','Passed']),...(section==='financiers'?[ppCash('amount','Potential amount')]:[])];
+  return <section className="pp-contact-workspace"><form className="pp-add" onSubmit={event=>{event.preventDefault();if(!name.trim())return;setRecords(previous=>[...previous,ppNew('contact',{section,name:name.trim(),company:'',email:'',specialty:'',status:'Research',amount:0,notes:'',nextStep:'',lastContact:'',order:Math.max(0,...rows.map(row=>row.order||0))+1})]);setName('');}}><input aria-label="New prospect name" placeholder={section==='financiers'?'Financier name':'Producer name'} value={name} onChange={event=>setName(event.target.value)} /><button disabled={!name.trim()}>+ {section==='financiers'?'Financier':'Producer'}</button></form>
+    <div className="pp-table-scroll"><table className="pp-table pp-contacts" data-section={section}><thead><tr><th className="pp-contact-order" aria-label="Order" />{columns.map(field=><th key={field.key} data-field={field.key}>{field.label}</th>)}<th data-field="notes">Notes & follow-up</th><th className="pp-contact-archive" /></tr></thead><tbody>{rows.map((row,index)=><tr key={row.id} onDragOver={APP_BUILD==='DESKTOP'?event=>{if(drag.current)event.preventDefault();}:undefined} onDrop={APP_BUILD==='DESKTOP'?event=>{if(drag.current){event.preventDefault();move(drag.current,row.id);drag.current=null;}}:undefined}><td className="pp-contact-order"><PPOrder row={row} rows={rows} index={index} onMove={move} dragRef={drag} /></td>{columns.map(field=><td key={field.key} data-field={field.key} data-label={field.label}>{!field.kind?<PPAutoText className="pp-contact-text" label={field.label} value={row[field.key]||''} onChange={value=>patch(row.id,{[field.key]:value})} />:<PPField field={field} row={row} onChange={change=>patch(row.id,change)} />}</td>)}<td data-field="notes" data-label="Notes & follow-up"><details><summary>{row.notes?'Notes':'Add notes'}</summary><PPFields fields={[ppText('notes','Notes',{kind:'textarea'}),ppText('nextStep','Next step'),ppText('lastContact','Last contact',{inputType:'date'})]} row={row} onChange={change=>patch(row.id,change)} /></details></td><td className="pp-contact-archive"><button className="pp-icon" aria-label={'Archive '+row.name} title="Archive prospect" onClick={()=>patch(row.id,archiveFields())}><ArchiveTrayIcon /></button></td></tr>)}</tbody></table></div>{!rows.length&&<p className="pp-empty">No prospects yet.</p>}
   </section>;
 }
 function PPFinanceTable({title,rows,columns,details=[],detailRows,onPatch,onArchive,onAdd,extra,archiveDisabled}) {
