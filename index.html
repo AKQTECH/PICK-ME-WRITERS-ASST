@@ -5537,10 +5537,17 @@
         .companion-progress-table:not([data-page-columns="both"]) thead th:first-child { width: 75%; }
         .companion-progress-table:not([data-page-columns="both"]) .companion-progress-count-column { width: 25%; }
         .companion-progress-table tfoot th, .companion-progress-table tfoot td { border-bottom: 0; border-top: 2px solid #F1BBD6; font-weight: 800; }
-        .companion-progress-table .companion-progress-goal-total { font-size: 0.96rem; white-space: nowrap; }
-        .companion-progress-table input[type="number"] { appearance: textfield; background: #FFFFFF; border: 1px solid #E1D5DB; border-radius: 4px; box-sizing: border-box; color: #000000; font: inherit; font-size: 0.84rem; min-height: 40px; min-width: 0; padding: 6px 4px; width: 100%; }
-        .companion-progress-table input[type="number"]::-webkit-inner-spin-button,
-        .companion-progress-table input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .companion-progress-table .companion-progress-goal-total, .companion-progress-table .companion-progress-current-total { font-size: 0.96rem; white-space: nowrap; }
+        .companion-progress-table .companion-progress-range-input { background: #FFFFFF; border: 1px solid #F1BBD6; border-radius: 4px; box-sizing: border-box; color: #000000; font: inherit; font-size: 0.84rem; min-height: 40px; min-width: 0; padding: 6px 4px; width: 100%; }
+        .companion-progress-range-field { min-width:0; }
+        .companion-progress-range-status { color:#777777; display:block; font-size:0.66rem; font-weight:400; line-height:1.4; min-height:1.4em; overflow-wrap:anywhere; margin-top:4px; }
+        .companion-progress-range-status.is-invalid { color:#BA3862; }
+        body.pwa-build .companion-progress-range-input { font-size:16px !important; min-height:44px; }
+        body:not(.pwa-build) .companion-progress-mobile-order { display:none; }
+        body:not(.pwa-build) .companion-progress-drag { display:inline-flex; }
+        body.pwa-build .companion-progress-drag { display:none; }
+        body.pwa-build .companion-progress-mobile-order { align-items:center; display:inline-flex; flex:0 0 auto; }
+        body.pwa-build .companion-progress-mobile-order button { background:transparent; border:0; border-radius:0; box-shadow:none; color:#D990B4; cursor:pointer; font-size:1.1rem; min-height:44px; min-width:44px; padding:0; -webkit-text-fill-color:#D990B4; }
         .companion-progress-table tr.is-drop-target { background: #FFF4FA; }
         .companion-progress-scene-cell { align-items: center; display: flex; gap: 8px; min-width: 0; }
         .companion-progress-drag { align-items: center; color: #E5A5C4; cursor: grab; display: inline-flex; flex: 0 0 26px; font-size: 1.05rem; height: 34px; justify-content: center; user-select: none; }
@@ -5560,7 +5567,7 @@
             border-radius: 4px !important;
             box-shadow: none !important;
         }
-        .companion-progress-workspace .companion-progress-table input[type="number"],
+        .companion-progress-workspace .companion-progress-table .companion-progress-range-input,
         .companion-progress-workspace .companion-progress-title-input {
             background: transparent !important;
             border: 0 !important;
@@ -5568,7 +5575,7 @@
             border-radius: 0 !important;
             box-shadow: none !important;
         }
-        .companion-progress-workspace .companion-progress-table input[type="number"] {
+        .companion-progress-workspace .companion-progress-table .companion-progress-range-input {
             padding: 6px 0;
         }
         .companion-progress-workspace input:focus,
@@ -5577,14 +5584,14 @@
             box-shadow: 0 0 0 2px #F9E0ED !important;
             outline: none;
         }
-        .companion-progress-workspace .companion-progress-table input[type="number"]:focus,
+        .companion-progress-workspace .companion-progress-table .companion-progress-range-input:focus,
         .companion-progress-workspace .companion-progress-title-input:focus {
             border-bottom-color: #C3578D !important;
             box-shadow: none !important;
             outline: 2px solid #F9E0ED;
             outline-offset: 2px;
         }
-        .companion-progress-workspace .companion-progress-table input[type="number"]:focus {
+        .companion-progress-workspace .companion-progress-table .companion-progress-range-input:focus {
             border-bottom-width: 2px !important;
             outline: none;
         }
@@ -5615,17 +5622,18 @@
             .companion-progress-table-wrap { overflow: visible; }
             .companion-progress-table, .companion-progress-table tbody, .companion-progress-table tfoot { display: block; width: 100%; }
             .companion-progress-table thead { display: none; }
-            .companion-progress-table tr { border-bottom: 1px solid var(--companion-line); display: grid; gap: 8px; grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.2fr); padding: 12px 0; }
+            .companion-progress-table tr { border-bottom: 1px solid var(--companion-line); display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 0; }
             .companion-progress-table:not([data-page-columns="both"]) tbody tr { grid-template-columns: minmax(0, 1fr); }
             .companion-progress-table td { border: 0; display: block; min-width: 0; padding: 0; width: 100%; }
             .companion-progress-table td:first-child { grid-column: 1 / -1; }
+            .companion-progress-table .companion-progress-difference { grid-column:1 / -1; }
             .companion-progress-table td[data-label]:not(:first-child)::before { color: #C3578D; content: attr(data-label); display: block; font-size: 0.66rem; font-weight: 800; margin-bottom: 5px; text-transform: uppercase; }
             .companion-progress-table tfoot tr { align-items: center; border-bottom: 0; border-top: 2px solid #F1BBD6; grid-template-columns: minmax(0, 1fr) auto; }
             .companion-progress-table tfoot th, .companion-progress-table tfoot td { border-top: 0; }
             .companion-progress-table tfoot th:first-child { grid-column: 1; white-space: nowrap; width: auto; }
             .companion-progress-table .companion-progress-footer-spacer { display: none; }
-            .companion-progress-table .companion-progress-goal-total { grid-column: 2; text-align: right; }
-            .companion-progress-table input[type="number"] { min-height: 44px; }
+            .companion-progress-table .companion-progress-goal-total, .companion-progress-table .companion-progress-current-total { grid-column: 2; text-align: right; }
+            .companion-progress-table .companion-progress-range-input { min-height: 44px; }
             .companion-progress-title-input { font-size: 0.84rem; }
             .companion-progress-drag { display: none; }
             .companion-progress-mobile-order { align-items: center; display: inline-flex; flex: 0 0 auto; }
@@ -6001,7 +6009,7 @@ DBX.load();
 
 
 // --- SCRIPT RAIL V2 SHARED DATA LAYER ---------------------------------------
-const APP_VERSION = "1.3.11";
+const APP_VERSION = "1.3.12";
 const APP_BUILD = "PWA";
 const DEFAULT_NOTION_URL = "https://www.notion.so/3314237e26d081a887afd5c24e7c45a1";
 const PICKME_STATE_KEY = "pickme_state_v1";
@@ -6102,7 +6110,7 @@ function getSequencePagesDone(source) {
   return getActiveSequenceOrder(source).reduce((sum, seq) => sum + getStoredNumber(source, seq, 0), 0);
 }
 function getTotalPagesDone(source) {
-  return getStoredNumber(source, '_pageCurrent', getSequencePagesDone(source));
+  return companionTotalCurrentPages(source);
 }
 function getTotalPageGoal(source) {
   return companionTotalPageGoal(source);
@@ -13386,6 +13394,8 @@ function seedSceneNotecards(scenes, setNotecards) {
 const COMPANION_PROGRESS_EXTRA_PREFIX = "_companionProgressExtra_";
 const COMPANION_PROGRESS_CURRENT_PREFIX = "_companionProgressCurrent_";
 const COMPANION_PROGRESS_GOAL_PREFIX = "_companionProgressGoal_";
+const COMPANION_PROGRESS_CURRENT_RANGE_PREFIX = "_companionProgressCurrentRange_";
+const COMPANION_PROGRESS_GOAL_RANGE_PREFIX = "_companionProgressGoalRange_";
 const COMPANION_PROGRESS_ORDER_KEY = "_companionProgressOrder";
 const COMPANION_PROGRESS_DRAFT_ONE_SCENES = [
   "MEET AUTUMN", "THE ULTIMATUM", "NIGHT IN WITH AUTUMN + KIYA", "AUTUMN STUDY SESSION",
@@ -13426,16 +13436,18 @@ function companionProgressRows(sequences) {
 }
 
 function companionProgressNumbers(row, sequences) {
-  const currentRaw = sequences && sequences[COMPANION_PROGRESS_CURRENT_PREFIX + row.id];
-  const goalRaw = sequences && sequences[COMPANION_PROGRESS_GOAL_PREFIX + row.id];
-  const parse = value => value === undefined || value === null || value === "" ? null : Number(value);
-  const current = parse(currentRaw);
-  const goal = parse(goalRaw);
+  const currentRaw = sequences?.[COMPANION_PROGRESS_CURRENT_RANGE_PREFIX + row.id] ?? "";
+  const goalRaw = sequences?.[COMPANION_PROGRESS_GOAL_RANGE_PREFIX + row.id] ?? "";
+  const currentRange = PageRanges.parse(currentRaw), goalRange = PageRanges.parse(goalRaw);
+  const previous = prefix => {
+    const value = sequences?.[prefix + row.id];
+    return value !== undefined && value !== null && value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+  };
   return {
-    currentRaw:currentRaw === undefined || currentRaw === null ? "" : currentRaw,
-    goalRaw:goalRaw === undefined || goalRaw === null ? "" : goalRaw,
-    current:Number.isFinite(current) && current >= 0 ? current : null,
-    goal:Number.isFinite(goal) && goal >= 0 ? goal : null
+    currentRaw, goalRaw, currentRange, goalRange,
+    current:currentRange.valid ? currentRange.count : null,
+    goal:goalRange.valid ? goalRange.count : null,
+    legacyCurrent:previous(COMPANION_PROGRESS_CURRENT_PREFIX),legacyGoal:previous(COMPANION_PROGRESS_GOAL_PREFIX)
   };
 }
 
@@ -13468,34 +13480,46 @@ function companionPageDifference(current, goal) {
 }
 
 function companionTotalPageGoal(sequences) {
-  const total = companionProgressRows(sequences).reduce((sum, row) =>
-    sum + (companionProgressNumbers(row, sequences).goal ?? 0), 0);
-  return Number(total.toFixed(10));
+  return PageRanges.total(companionProgressRows(sequences).map(row => companionProgressNumbers(row, sequences).goalRange));
+}
+
+function companionTotalCurrentPages(sequences) {
+  return PageRanges.total(companionProgressRows(sequences).map(row => companionProgressNumbers(row, sequences).currentRange));
 }
 
 function companionScriptProgress(sequences) {
-  const current = getStoredNumber(sequences, "_pageCurrent", null);
-  const goal = companionTotalPageGoal(sequences);
-  if (current === null || goal === null || goal <= 0) return { percent:null, label:"—", cuts:0, adds:0 };
-  let cuts = 0;
-  let adds = 0;
-  let comparedScenes = 0;
-  companionProgressRows(sequences).forEach(row => {
-    const values = companionProgressNumbers(row, sequences);
-    if (values.current === null || values.goal === null) return;
-    comparedScenes += 1;
-    cuts += Math.max(0, values.current - values.goal);
-    adds += Math.max(0, values.goal - values.current);
-  });
-  if (!comparedScenes) return { percent:null, label:"—", cuts:0, adds:0 };
-  // Scene counts are rounded; measure their remaining work without forcing them to match the actual script total.
-  cuts = Number(cuts.toFixed(10));
-  adds = Number(adds.toFixed(10));
+  const rows = companionProgressRows(sequences);
+  const {current,cuts,adds,compared} = PageRanges.work(rows.map(row => {
+    const values = companionProgressNumbers(row,sequences);
+    return {current:values.currentRange,goal:values.goalRange};
+  }));
+  if (!compared) return { percent:null, label:"—", cuts:0, adds:0 };
   const remaining = Number((cuts + adds).toFixed(2));
   const percent = remaining === 0 ? 100 : current <= 0 ? 0 : Math.min(99, Math.max(0, Math.round(100 * (current - remaining) / current)));
   const pageCount = (value, action) => companionPageLabel(value) + (value === 1 ? " page to be " : " pages to be ") + action;
   const detail = remaining === 0 ? "" : " (" + pageCount(cuts, "cut") + ", " + pageCount(adds, "added") + ")";
-  return { percent, label:percent + "%" + detail, cuts, adds };
+  return { percent, label:percent + "%" + (compared < rows.length ? " of entered scenes" : "") + detail, cuts, adds };
+}
+
+function CompanionPageRangeInput({value,onChange,label,previousCount}) {
+  const [focused,setFocused] = React.useState(false);
+  const before = React.useRef(value);
+  const errorId = React.useId();
+  const range = PageRanges.parse(value);
+  const invalid = !range.valid && !range.missing;
+  const countLabel = count => companionPageLabel(count) + (count === 1 ? " page" : " pages");
+  return <div className="companion-progress-range-field">
+    <input className="companion-progress-range-input" type="text" inputMode="text" autoComplete="off" spellCheck={false}
+      placeholder="20-25" value={value} aria-label={label} aria-invalid={invalid} aria-describedby={errorId}
+      onFocus={() => { before.current=value; setFocused(true); }} onChange={event => onChange(event.target.value)}
+      onBlur={() => setFocused(false)} onKeyDown={event => {
+        if (event.key === "Escape") { event.preventDefault(); onChange(before.current); event.currentTarget.blur(); }
+        if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); setFocused(false); if (!invalid) event.currentTarget.blur(); }
+      }} />
+    <small id={errorId} className={"companion-progress-range-status" + (invalid && !focused ? " is-invalid" : "")}>
+      {range.valid ? countLabel(range.count) : invalid && !focused ? range.error : range.missing && previousCount !== null ? "Previous count: " + countLabel(previousCount) : ""}
+    </small>
+  </div>;
 }
 
 function CompanionProgressMini({ rows, sequences, selectedId, onSelect }) {
@@ -13508,7 +13532,7 @@ function CompanionProgressMini({ rows, sequences, selectedId, onSelect }) {
     </select><span aria-hidden="true">⌄</span></div>
     {selected && <table aria-label={"Page progress for " + selected.title}>
       <thead><tr><th scope="col">Current</th><th scope="col">Goal</th><th scope="col">Change</th></tr></thead>
-      <tbody><tr><td>{companionPageLabel(values.current)}</td><td>{companionPageLabel(values.goal)}</td>
+      <tbody><tr><td>{values.currentRange.valid ? values.currentRange.label : "—"}{values.current !== null && <small className="companion-progress-range-status">{values.current} {values.current === 1 ? "page" : "pages"}</small>}</td><td>{values.goalRange.valid ? values.goalRange.label : "—"}{values.goal !== null && <small className="companion-progress-range-status">{values.goal} {values.goal === 1 ? "page" : "pages"}</small>}</td>
         <td>{companionPageDifference(values.current, values.goal)}</td></tr></tbody>
     </table>}
   </div>;
@@ -13914,15 +13938,10 @@ function CompanionProgressWorkspace({ sequences, setSequences, showToast, initia
     return differenceFilter === "all" || (differenceFilter === "cut" && delta < 0) ||
       (differenceFilter === "add" && delta > 0) || (differenceFilter === "target" && delta === 0);
   });
-  const scriptCurrentRaw = sequences && sequences._pageCurrent !== undefined && sequences._pageCurrent !== null ? sequences._pageCurrent : "";
+  const totalCurrentPages = companionTotalCurrentPages(sequences);
   const scriptProgress = companionScriptProgress(sequences);
   const totalPageGoal = companionTotalPageGoal(sequences);
-  const setScriptPageValue = (key, minimum, value) => {
-    if (value !== "" && (!Number.isFinite(Number(value)) || Number(value) < minimum)) return;
-    setSequences(previous => ({ ...(previous || {}), [key]:value }));
-  };
   const setPageValue = (id, prefix, value) => {
-    if (value !== "" && (!Number.isFinite(Number(value)) || Number(value) < 0)) return;
     setSequences(previous => ({ ...(previous || {}), [prefix + id]:value }));
   };
   const addScene = () => {
@@ -13977,10 +13996,9 @@ function CompanionProgressWorkspace({ sequences, setSequences, showToast, initia
       <strong className="companion-script-progress-label">{scriptProgress.label}</strong>
       <span className="companion-progress-meter" aria-hidden="true"><span style={{width:(scriptProgress.percent === null ? 0 : scriptProgress.percent) + "%"}} /></span>
       <details className="companion-script-page-settings">
-        <summary>{scriptCurrentRaw === "" ? "Set current pages" : "Current " + scriptCurrentRaw} · Goal {totalPageGoal}</summary>
+        <summary>Current {totalCurrentPages} · Goal {totalPageGoal}</summary>
         <div className="companion-script-page-fields">
-          <label>Current pages<input type="number" min="0" step="any" inputMode="decimal" value={scriptCurrentRaw}
-            onChange={event => setScriptPageValue("_pageCurrent", 0, event.target.value)} aria-label="Whole script current pages" /></label>
+          <div className="companion-script-goal-field"><span>Current pages</span><output aria-label="Whole script current pages">{totalCurrentPages}</output></div>
           <div className="companion-script-goal-field"><span>Page goal</span><output aria-label="Whole script page goal">{totalPageGoal}</output></div>
         </div>
       </details>
@@ -14002,15 +14020,15 @@ function CompanionProgressWorkspace({ sequences, setSequences, showToast, initia
         <div className="companion-progress-select-wrap companion-progress-change-filter">
           <select value={differenceFilter} onChange={event => setDifferenceFilter(event.target.value)} aria-label="Filter page difference">
             <option value="all">All changes</option><option value="cut">Needs cuts</option><option value="add">Needs pages</option>
-            <option value="target">On target</option><option value="unset">Missing pages</option>
+            <option value="target">On target</option><option value="unset">Missing ranges</option>
           </select><span aria-hidden="true">⌄</span>
         </div>
       </div>
     </div>
     {shown.length ? <div className="companion-progress-table-wrap"><table className="companion-progress-table" data-page-columns={showDifference ? "both" : showCurrent ? "current" : "goal"}>
       <thead><tr><th scope="col">Scene</th>
-        {showCurrent && <th scope="col" className="companion-progress-count-column">Current</th>}
-        {showGoal && <th scope="col" className="companion-progress-count-column">Goal</th>}
+        {showCurrent && <th scope="col" className="companion-progress-count-column">Current range</th>}
+        {showGoal && <th scope="col" className="companion-progress-count-column">Goal range</th>}
         {showDifference && <th scope="col" className="companion-progress-change-column">Change needed</th>}</tr></thead>
       <tbody>{shown.map((row, rowIndex) => {
         const values = companionProgressNumbers(row, sequences);
@@ -14019,32 +14037,36 @@ function CompanionProgressWorkspace({ sequences, setSequences, showToast, initia
           onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) setDropId(null); }}
           onDrop={event => { event.preventDefault(); if (draggedId.current) reorderRows(draggedId.current, row.id); draggedId.current = null; setDropId(null); }}>
           <td data-label="Scene"><div className="companion-progress-scene-cell">
-            <span className="companion-progress-drag" role="button" tabIndex="0" draggable="true"
+            {APP_BUILD === "DESKTOP" && <span className="companion-progress-drag" role="button" tabIndex="0" draggable="true"
               title="Drag to reorder scene" aria-label={"Drag to reorder " + row.title}
               onDragStart={event => { draggedId.current = row.id; event.dataTransfer.setData("text/plain", row.id); event.dataTransfer.effectAllowed = "move"; }}
               onDragEnd={() => { draggedId.current = null; setDropId(null); }}
-              onKeyDown={event => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); moveRow(row.id, event.key === "ArrowUp" ? -1 : 1); } }}>{"\u22EE\u22EE"}</span>
+              onKeyDown={event => { if (event.key === "ArrowUp" || event.key === "ArrowDown") { event.preventDefault(); moveRow(row.id, event.key === "ArrowUp" ? -1 : 1); } }}>{"\u22EE\u22EE"}</span>}
             <input className="companion-progress-title-input" value={Object.prototype.hasOwnProperty.call(titleDrafts, row.id) ? titleDrafts[row.id] : row.title}
               onChange={event => setTitleDrafts(previous => ({ ...previous, [row.id]:event.target.value }))}
               onBlur={() => commitTitle(row)} onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); if (event.key === "Escape") setTitleDrafts(previous => { const next = { ...previous }; delete next[row.id]; return next; }); }}
               aria-label={"Progress scene title for " + row.title} />
             <button type="button" className="companion-progress-archive" onClick={() => toggleExtraArchived(row.id, true)} title="Archive progress scene" aria-label={"Archive progress scene " + row.title}><ArchiveTrayIcon size={16} /></button>
-            <span className="companion-progress-mobile-order">
+            {APP_BUILD === "PWA" && <span className="companion-progress-mobile-order">
               <button type="button" disabled={rowIndex === 0} onClick={() => moveRow(row.id, -1)} aria-label={"Move " + row.title + " up"}>↑</button>
               <button type="button" disabled={rowIndex === shown.length - 1} onClick={() => moveRow(row.id, 1)} aria-label={"Move " + row.title + " down"}>↓</button>
-            </span>
+            </span>}
           </div></td>
-          {showCurrent && <td data-label="Current"><input type="number" min="0" step="any" inputMode="decimal" value={values.currentRaw}
-            onChange={event => setPageValue(row.id, COMPANION_PROGRESS_CURRENT_PREFIX, event.target.value)} aria-label={"Current pages for " + row.title} /></td>}
-          {showGoal && <td data-label="Goal"><input type="number" min="0" step="any" inputMode="decimal" value={values.goalRaw}
-            onChange={event => setPageValue(row.id, COMPANION_PROGRESS_GOAL_PREFIX, event.target.value)} aria-label={"Goal pages for " + row.title} /></td>}
+          {showCurrent && <td data-label="Current range"><CompanionPageRangeInput value={values.currentRaw} previousCount={values.legacyCurrent}
+            onChange={value => setPageValue(row.id, COMPANION_PROGRESS_CURRENT_RANGE_PREFIX, value)} label={"Current page range for " + row.title} /></td>}
+          {showGoal && <td data-label="Goal range"><CompanionPageRangeInput value={values.goalRaw} previousCount={values.legacyGoal}
+            onChange={value => setPageValue(row.id, COMPANION_PROGRESS_GOAL_RANGE_PREFIX, value)} label={"Goal page range for " + row.title} /></td>}
           {showDifference && <td data-label="Change needed" className="companion-progress-difference">{companionPageDifference(values.current, values.goal)}</td>}
         </tr>;
       })}</tbody>
-      {showGoal && <tfoot><tr><th scope="row">Total page goal</th>
+      <tfoot>{showCurrent && <tr><th scope="row">Total current pages</th>
+        <td className="companion-progress-current-total" aria-live="polite"><output aria-label="Total current pages">{totalCurrentPages}</output></td>
+        {showGoal && <td className="companion-progress-footer-spacer"></td>}
+        {showDifference && <td className="companion-progress-footer-spacer"></td>}</tr>}
+      {showGoal && <tr><th scope="row">Total page goal</th>
         {showCurrent && <td className="companion-progress-footer-spacer"></td>}
-        <td className="companion-progress-goal-total" aria-live="polite">{Number(totalPageGoal.toFixed(10)).toLocaleString("en-US", { maximumFractionDigits:10 })}</td>
-        {showDifference && <td className="companion-progress-footer-spacer"></td>}</tr></tfoot>}
+        <td className="companion-progress-goal-total" aria-live="polite"><output aria-label="Total page goal">{totalPageGoal}</output></td>
+        {showDifference && <td className="companion-progress-footer-spacer"></td>}</tr>}</tfoot>
     </table></div> : <div className="companion-progress-empty">{rows.length ? "No scenes match this view." : "No scenes yet."}</div>}
     <div className="companion-progress-add"><input value={newTitle} onChange={event => setNewTitle(event.target.value)}
       onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) addScene(); }}
@@ -16035,10 +16057,8 @@ function ProgressV2Tab({ scenes, sequences, setSequences }) {
   const pctRewriteTasks = stats.totalRewriteTasks ? Math.round((stats.completedRewriteTasks / stats.totalRewriteTasks) * 100) : 0;
   const bar = (pct, color) => <div style={{height:"9px",background:"#f6d0f6",borderRadius:"999px",overflow:"hidden"}}><div style={{height:"100%",width:pct + "%",background:color}} /></div>;
   const setSequenceValue = (key, value) => {
-    if (key === '_pageCurrent' && value !== "" && (!Number.isFinite(Number(value)) || Number(value) < 0)) return;
-    setSequences(prev => ({ ...(prev || {}), [key]:key === '_pageCurrent' ? value : value === "" ? "" : Number(value) }));
+    setSequences(prev => ({ ...(prev || {}), [key]:value === "" ? "" : Number(value) }));
   };
-  const currentInputValue = sequences && sequences._pageCurrent !== undefined ? sequences._pageCurrent : pagesDone;
   const taskAuditRows = activeSequenceOrder.map(seq => ({
     seq,
     label: getSequenceTitle(sequences, seq),
@@ -16049,7 +16069,7 @@ function ProgressV2Tab({ scenes, sequences, setSequences }) {
       <div className="progress-edit-grid">
         <div className="progress-edit-field">
           <label>Current pages</label>
-          <input type="number" min="0" step="any" value={currentInputValue} onChange={e => setSequenceValue('_pageCurrent', e.target.value)} />
+          <output aria-label="Current pages from Progress ranges">{pagesDone}</output>
         </div>
         <div className="progress-edit-field">
           <label>Page goal</label>
@@ -16107,6 +16127,45 @@ function ProgressV2Tab({ scenes, sequences, setSequences }) {
 
 
 // PREPRODUCTION MODULE START
+const PageRanges = (() => {
+  function parse(value) {
+    const text = String(value ?? '').trim();
+    if (!text) return { valid:false, missing:true, count:null, error:'' };
+    const match = text.match(/^(\d+)(?:\s*[-\u2013\u2014]\s*(\d+))?$/);
+    if (!match) return { valid:false, missing:false, count:null, error:'Enter whole pages, such as 20-25.' };
+    const start = Number(match[1]), end = Number(match[2] ?? match[1]);
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) return { valid:false, missing:false, count:null, error:'Page numbers are too large.' };
+    if (start === 0 && end === 0) return { valid:true, start:null, end:null, count:0, label:'0' };
+    if (start < 1 || end < 1) return { valid:false, missing:false, count:null, error:'Page numbers start at 1; use 0 for no pages.' };
+    if (end < start) return { valid:false, missing:false, count:null, error:'End page must not come before start page.' };
+    return { valid:true, start, end, count:end-start+1, label:start===end?String(start):start+'\u2013'+end };
+  }
+  function total(ranges) {
+    const ordered = ranges.filter(range=>range?.valid && range.count>0).slice().sort((a,b)=>a.start-b.start||a.end-b.end);
+    let count=0, start=null, end=null;
+    for (const range of ordered) {
+      if (start===null) { start=range.start; end=range.end; }
+      else if (range.start<=end+1) end=Math.max(end,range.end);
+      else { count+=end-start+1; start=range.start; end=range.end; }
+    }
+    return count+(start===null?0:end-start+1);
+  }
+  function work(pairs) {
+    const compared=pairs.filter(pair=>pair.current?.valid && pair.goal?.valid);
+    const current=total(compared.map(pair=>pair.current)),goal=total(compared.map(pair=>pair.goal));
+    const cuts=[],adds=[];
+    compared.forEach(pair=>{
+      const difference=pair.goal.count-pair.current.count;
+      // Length changes are measured at the scene end; shared adjustments count once.
+      if(difference<0)cuts.push({valid:true,start:pair.current.end+difference+1,end:pair.current.end,count:-difference});
+      if(difference>0)adds.push({valid:true,start:pair.goal.end-difference+1,end:pair.goal.end,count:difference});
+    });
+    return {current,goal,cuts:total(cuts),adds:total(adds),compared:compared.length};
+  }
+  return {parse,total,work};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=PageRanges;
+
 // Pure cents-based planning engine. No browser state or UI dependencies.
 const FilmFinance = (() => {
   const id = prefix => prefix + '-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
