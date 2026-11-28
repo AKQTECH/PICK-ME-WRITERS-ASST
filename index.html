@@ -4101,11 +4101,18 @@
         body.pwa-build .companion-new-idea-identity { grid-template-columns: minmax(0, 1fr); }
 
         .companion-idea-tools {
-            align-items: start;
+            align-items: center;
             display: grid;
             gap: 8px;
-            grid-template-columns: minmax(0, 1fr) minmax(230px, 260px);
+            grid-template-columns: minmax(0, 1fr) auto;
         }
+        .companion-idea-category-tabs { align-items:stretch; border-bottom:1px solid #F1BBD6; display:flex; gap:20px; margin:4px 0 8px; max-width:100%; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#E9AFCC transparent; -webkit-overflow-scrolling:touch; }
+        .companion-idea-category-tabs button { background:transparent; border:0; border-bottom:2px solid transparent; border-radius:0; box-shadow:none; color:#C77C9F; cursor:pointer; flex:0 0 auto; font:inherit; font-size:0.72rem; font-weight:800; letter-spacing:0; max-width:min(240px,75vw); min-height:38px; min-width:44px; overflow-wrap:anywhere; padding:10px 0; text-align:left; text-transform:uppercase; white-space:normal; -webkit-text-fill-color:currentColor; }
+        .companion-idea-category-tabs button[aria-selected=true] { border-bottom-color:#E668A7; color:#C3578D; }
+        .companion-idea-category-tabs button:focus-visible { outline:2px solid #E9AFCC; outline-offset:-2px; }
+        body.pwa-build .companion-idea-category-tabs { gap:18px; }
+        body.pwa-build .companion-idea-category-tabs button { font-size:12px; line-height:1.4; min-height:44px; color:#C77C9F; -webkit-text-fill-color:currentColor; }
+        body.pwa-build .companion-idea-category-tabs button[aria-selected=true] { color:#C3578D; }
 
         @media (max-width: 650px) {
             .companion-idea-tools { grid-template-columns: minmax(0, 1fr); }
@@ -4240,6 +4247,10 @@
         .companion-category-row input { background: #FFFFFF; border: 1px solid var(--companion-line); border-radius: 4px; color: #000000; flex: 1 1 200px; font: inherit; min-height: 44px; min-width: 0; padding: 8px 12px; }
         .companion-category-row button { background: #F7C7DE; border: 1px solid #E668A7; border-radius: 4px; color: #000000; cursor: pointer; font: inherit; font-size: 0.7rem; font-weight: 800; min-height: 44px; min-width: 68px; padding: 8px 12px; text-transform: uppercase; }
         .companion-category-row button:disabled { color: #000000 !important; cursor: not-allowed; opacity: 0.4; }
+        .settings-idea-categories .companion-category-panel { border:0; padding-top:0; }
+        .settings-removed-idea-categories>summary { color:#C3578D; cursor:pointer; font-size:0.74rem; font-weight:800; min-height:44px; padding:12px 0; text-transform:uppercase; }
+        .settings-idea-categories .companion-category-row button { background:transparent; border:0; box-shadow:none; color:#C3578D; -webkit-text-fill-color:currentColor; }
+        .settings-idea-categories .settings-archive-row .btn { background:transparent; border:0; box-shadow:none; color:#C3578D; -webkit-text-fill-color:currentColor; }
         .companion-unplaced-list.is-board { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; max-height: none; overflow: visible; padding-right: 0; }
         .companion-unplaced-list.is-board .companion-unplaced-card { aspect-ratio: 1; min-width: 0; position: relative; }
         .companion-unplaced-list.is-board .companion-unplaced-card.is-active { aspect-ratio: auto; grid-column: 1 / -1; }
@@ -5329,6 +5340,8 @@
         .companion-new-idea-fields > .card-table-editor,
         .companion-idea-edit-fields > .card-table-editor { margin-top: 0; }
         .companion-unplaced-tools.is-creating > .companion-idea-tools,
+        .companion-unplaced-tools.is-creating > .companion-idea-category-tabs,
+        .companion-unplaced-tools.is-editing > .companion-idea-category-tabs,
         .companion-unplaced-tools.is-creating > .companion-ideas-view-toggle,
         .companion-unplaced-tools.is-creating > .companion-category-panel,
         .companion-unplaced-tools.is-creating > .companion-unplaced-list,
@@ -6009,7 +6022,7 @@ DBX.load();
 
 
 // --- SCRIPT RAIL V2 SHARED DATA LAYER ---------------------------------------
-const APP_VERSION = "1.3.12";
+const APP_VERSION = "1.3.13";
 const APP_BUILD = "PWA";
 const DEFAULT_NOTION_URL = "https://www.notion.so/3314237e26d081a887afd5c24e7c45a1";
 const PICKME_STATE_KEY = "pickme_state_v1";
@@ -6049,7 +6062,6 @@ const COMPANION_IDEA_TYPES = [
   { id:"payoff", label:"Payoff" },
   { id:"date_show", label:"Show Detail" }
 ];
-const IDEA_FILTER_TYPES = [...COMPANION_IDEA_TYPES.map(type => type.id), "unsorted"];
 function ideaTypeIdsFromRecord(card) {
   const source = Array.isArray(card && card.ideaTypes) ? card.ideaTypes : [card && card.ideaType];
   return [...new Set(source.filter(id => typeof id === "string").map(id => id.trim()).filter(Boolean))];
@@ -12021,6 +12033,7 @@ function SettingsTab({
   sequences,
   sceneNotes,
   categoryNames,
+  ideaCategoryNames,
   setCategoryNames,
   setIdeaCategoryNames,
   setSongs,
@@ -12352,6 +12365,7 @@ function SettingsTab({
         )}
       </div>
       <PPArchives records={preproduction} setRecords={setPreproduction} />
+      <IdeaCategorySettings categories={ideaCategoryNames} setCategories={setIdeaCategoryNames} scenes={scenes} showToast={showToast} />
       <div className="settings-block">
         <div className="settings-block-title">Dropbox Sync</div>
         <div className="settings-muted-copy">
@@ -14086,9 +14100,8 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
   const [progressFocusSceneId, setProgressFocusSceneId] = React.useState(null);
   const [sequenceView, setSequenceView] = React.useState("pick");
   const [ideaSearch, setIdeaSearch] = React.useState("");
-  const [ideaTypeFilters, setIdeaTypeFilters] = React.useState(() => [...IDEA_FILTER_TYPES]);
-  const [categoryNameDrafts, setCategoryNameDrafts] = React.useState({});
-  const [newCategoryName, setNewCategoryName] = React.useState("");
+  const [ideaCategory,setIdeaCategory] = React.useState(() => { try { return localStorage.getItem("pickme_ideas_category_"+APP_BUILD)||null; } catch { return null; } });
+  const ideaCategoryTabsId = React.useId();
   const [ideaLayout, setIdeaLayout] = React.useState(() => localStorage.getItem("pickme_ideas_layout") === "board" ? "board" : "list");
   const [dropIdeaId, setDropIdeaId] = React.useState(null);
   const draggedIdeaId = React.useRef(null);
@@ -14134,7 +14147,7 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
     (card.ideaCard || !asId(card.id).startsWith("scene-from-"))
   ).sort((a, b) => Number(b.ideaConvertedAt || b.createdAt || 0) - Number(a.ideaConvertedAt || a.createdAt || 0));
   const ideaTypes = companionIdeaTypes(ideaCategoryNames, ideaCards);
-  const ideaFilterTypes = [...ideaTypes.map(type => type.id), "unsorted"];
+  const activeIdeaCategory = ideaCategory === "unsorted" || ideaTypes.some(type => type.id === ideaCategory) ? ideaCategory : null;
   const orderedIdeaCards = ideaLayout === "board" ? [...ideaCards].sort((a, b) => {
     const aOrder = a.ideaBoardOrder === null || a.ideaBoardOrder === undefined ? null : Number(a.ideaBoardOrder);
     const bOrder = b.ideaBoardOrder === null || b.ideaBoardOrder === undefined ? null : Number(b.ideaBoardOrder);
@@ -14183,50 +14196,16 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
   const canReorderMobileTable = APP_BUILD === "PWA" && tableSort === "sequence" && tableSortDirection === "asc" &&
     tableStatus === "all" && !tableSearch.trim();
   const filteredIdeaCards = orderedIdeaCards.filter(card =>
-    (companionIdeaTypeIds(card, ideaTypes).length
-      ? companionIdeaTypeIds(card, ideaTypes).some(id => ideaTypeFilters.includes(id))
-      : ideaTypeFilters.includes("unsorted")) &&
+    (activeIdeaCategory === null || (activeIdeaCategory === "unsorted"
+      ? companionIdeaTypeIds(card, ideaTypes).length === 0
+      : companionIdeaTypeIds(card, ideaTypes).includes(activeIdeaCategory))) &&
     companionSearchMatches(companionIdeaSearchText(card), ideaSearch)
   );
-  const toggleIdeaTypeFilter = type => {
-    const next = ideaTypeFilters.includes(type) ? ideaTypeFilters.filter(item => item !== type) : [...ideaTypeFilters, type];
-    setIdeaTypeFilters(next);
-    setDraftIdeaTypes(next.length === 1 && next[0] !== "unsorted" ? [next[0]] : []);
+  const selectIdeaCategory = type => {
+    setIdeaCategory(type);
+    setDraftIdeaTypes(type && type !== "unsorted" ? [type] : []);
     setActiveId(null);
   };
-  const categoryNameIsValid = (value, id) => {
-    const clean = String(value || "").trim().replace(/\s+/g, " ");
-    const allTypes = companionIdeaTypes(Object.fromEntries(Object.entries(ideaCategoryNames || {}).map(([key, entry]) =>
-      [key, entry && typeof entry === "object" ? { ...entry, hidden:false } : entry])), ideaCards);
-    return !!clean && !allTypes.some(type => type.id !== id && type.label.toLocaleLowerCase() === clean.toLocaleLowerCase());
-  };
-  const saveCategoryName = id => {
-    const clean = String(categoryNameDrafts[id] || "").trim().replace(/\s+/g, " ");
-    if (!categoryNameIsValid(clean, id)) return;
-    setIdeaCategoryNames(prev => ({ ...prev, [id]:{ ...(prev[id] && typeof prev[id] === "object" ? prev[id] : {}), label:clean } }));
-    setCategoryNameDrafts(prev => { const next = { ...prev }; delete next[id]; return next; });
-    if (showToast) showToast("Idea category renamed");
-  };
-  const addIdeaCategory = () => {
-    const clean = newCategoryName.trim().replace(/\s+/g, " ");
-    if (!categoryNameIsValid(clean, null)) return;
-    const id = "idea-custom-" + (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
-    setIdeaCategoryNames(prev => ({ ...prev, [id]:{ label:clean, createdAt:Date.now() } }));
-    setIdeaTypeFilters(prev => [...prev, id]);
-    setNewCategoryName("");
-    if (showToast) showToast("Idea category added");
-  };
-  const setIdeaCategoryHidden = (type, hidden) => {
-    if (hidden && !window.confirm('Remove "' + type.label + '" from category menus? Its ideas will appear under Unsorted if they have no other visible category. Their text and tags stay saved, and you can restore this category later.')) return;
-    setIdeaCategoryNames(prev => ({ ...prev, [type.id]:{
-      ...(prev[type.id] && typeof prev[type.id] === "object" ? prev[type.id] : {}), label:type.label, hidden
-    } }));
-    if (hidden) setIdeaTypeFilters(prev => prev.includes("unsorted") ? prev : [...prev, "unsorted"]);
-    if (showToast) showToast(hidden ? "Idea category removed" : "Idea category restored");
-  };
-  const hiddenIdeaTypes = Object.keys(ideaCategoryNames || {}).filter(id =>
-    ideaCategoryNames[id] && typeof ideaCategoryNames[id] === "object" && ideaCategoryNames[id].hidden
-  ).map(id => ({ id, label:ideaCategoryNames[id].label || COMPANION_IDEA_TYPES.find(type => type.id === id)?.label || id }));
   const activeIdeaCard = activeId ? ideaCards.find(card => asId(card.id) === asId(activeId)) : null;
   const triageCards = activeIdeaCard && !filteredIdeaCards.some(card => asId(card.id) === asId(activeIdeaCard.id))
     ? [activeIdeaCard, ...filteredIdeaCards]
@@ -14293,11 +14272,9 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
 
   React.useEffect(() => { saveUiPreference("pickme_ideas_layout", ideaLayout); }, [ideaLayout]);
   React.useEffect(() => {
-    setIdeaTypeFilters(prev => {
-      const missing = ideaFilterTypes.filter(id => !prev.includes(id));
-      return missing.length ? [...prev, ...missing] : prev;
-    });
-  }, [ideaFilterTypes.join("|")]);
+    if (ideaCategory !== activeIdeaCategory) setIdeaCategory(activeIdeaCategory);
+    saveUiPreference("pickme_ideas_category_"+APP_BUILD, activeIdeaCategory || "");
+  }, [ideaCategory, activeIdeaCategory]);
   React.useEffect(() => {
     if (!isIdeasMode || !activeId) return;
     const closeOnOutsideClick = event => {
@@ -14758,7 +14735,7 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
     setDraftIdeaTitle("");
     setDraftIdeaDetails("");
     setDraftIdeaNotes([]);
-    setDraftIdeaTypes([]);
+    setDraftIdeaTypes(activeIdeaCategory && activeIdeaCategory !== "unsorted" ? [activeIdeaCategory] : []);
     setDraftIdeaHasTable(false);
     setDraftIdeaTable(null);
     setIsCreatingIdea(false);
@@ -14936,10 +14913,12 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
               <button type="button" className="companion-picker-tab is-active">Ideas</button>
               <button type="button" className="companion-picker-tab" onClick={() => { setCompanionMode("menu"); setActiveId(null); }}>Menu</button>
             </div>
+            <IdeaCategoryTabs types={ideaTypes} selected={activeIdeaCategory} onSelect={selectIdeaCategory} id={ideaCategoryTabsId} />
             <details ref={newIdeaPanelRef} className="companion-new-idea-panel" onToggle={event => {
               const open = event.currentTarget.open;
               setIsCreatingIdea(open);
               if (open) {
+                setDraftIdeaTypes(activeIdeaCategory && activeIdeaCategory !== "unsorted" ? [activeIdeaCategory] : []);
                 setActiveId(null);
                 requestAnimationFrame(() => newIdeaPanelRef.current?.querySelector(".idea-focus-title")?.focus());
               }
@@ -15003,65 +14982,17 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
                 }}
                 placeholder="Search ideas"
               />
-              <details className="companion-idea-filter">
-                <summary aria-label="Filter ideas by category">
-                  {ideaFilterTypes.every(id => ideaTypeFilters.includes(id)) ? "All ideas" :
-                    ideaTypeFilters.length === 0 ? "No categories" :
-                    ideaTypeFilters.length === 1 ? (ideaTypes.find(type => type.id === ideaTypeFilters[0])?.label || "Unsorted") :
-                    ideaTypeFilters.length + " categories"}
-                </summary>
-                <div className="companion-idea-filter-options">
-                  <label><input type="checkbox" checked={ideaFilterTypes.every(id => ideaTypeFilters.includes(id))}
-                    onChange={() => {
-                      setIdeaTypeFilters(ideaFilterTypes.every(id => ideaTypeFilters.includes(id)) ? [] : [...ideaFilterTypes]);
-                      setDraftIdeaTypes([]);
-                      setActiveId(null);
-                    }} />All ideas</label>
-                  {ideaTypes.map(type => (
-                    <label key={type.id}><input type="checkbox" checked={ideaTypeFilters.includes(type.id)}
-                      onChange={() => toggleIdeaTypeFilter(type.id)} />{type.label}</label>
-                  ))}
-                  <label><input type="checkbox" checked={ideaTypeFilters.includes("unsorted")}
-                    onChange={() => toggleIdeaTypeFilter("unsorted")} />Unsorted</label>
-                </div>
-              </details>
-            </div>
-            <div className="companion-ideas-view-toggle" role="group" aria-label="Idea layout">
-              <button type="button" className={ideaLayout === "list" ? "is-active" : ""} aria-pressed={ideaLayout === "list"} onClick={() => setIdeaLayout("list")}>List</button>
-              <button type="button" className={ideaLayout === "board" ? "is-active" : ""} aria-pressed={ideaLayout === "board"} onClick={() => setIdeaLayout("board")}>Board</button>
-            </div>
-            <details className="companion-category-panel">
-              <summary>Edit categories</summary>
-              <div className="companion-category-rows">
-                {ideaTypes.map(type => {
-                  const draft = Object.prototype.hasOwnProperty.call(categoryNameDrafts, type.id) ? categoryNameDrafts[type.id] : type.label;
-                  return <div className="companion-category-row" key={type.id}>
-                    <input value={draft} maxLength={60} aria-label={"Rename " + type.label}
-                      onChange={event => setCategoryNameDrafts(prev => ({ ...prev, [type.id]:event.target.value }))}
-                      onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); saveCategoryName(type.id); } }} />
-                    <button type="button" disabled={!categoryNameIsValid(draft, type.id) || draft.trim().replace(/\s+/g, " ") === type.label}
-                      onClick={() => saveCategoryName(type.id)}>Save</button>
-                    <button type="button" onClick={() => setIdeaCategoryHidden(type, true)}>Remove</button>
-                  </div>;
-                })}
-                <div className="companion-category-row">
-                  <input value={newCategoryName} maxLength={60} placeholder="New category" aria-label="New category name"
-                    onChange={event => setNewCategoryName(event.target.value)}
-                    onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); addIdeaCategory(); } }} />
-                  <button type="button" disabled={!categoryNameIsValid(newCategoryName, null)} onClick={addIdeaCategory}>Add</button>
-                </div>
-                {hiddenIdeaTypes.map(type => <div className="companion-category-row" key={type.id}>
-                  <input value={type.label} aria-label={"Removed category " + type.label} readOnly />
-                  <button type="button" onClick={() => setIdeaCategoryHidden(type, false)}>Restore</button>
-                </div>)}
+              <div className="companion-ideas-view-toggle" role="group" aria-label="Idea layout">
+                <button type="button" className={ideaLayout === "list" ? "is-active" : ""} aria-pressed={ideaLayout === "list"} onClick={() => setIdeaLayout("list")}>List</button>
+                <button type="button" className={ideaLayout === "board" ? "is-active" : ""} aria-pressed={ideaLayout === "board"} onClick={() => setIdeaLayout("board")}>Board</button>
               </div>
-            </details>
+            </div>
             {selected && <button type="button" className="idea-focus-back" onClick={() => {
               commitTitleDraft(selected.id);
               commitIdeaDetailDraft(selected.id, undefined, true);
               setActiveId(null);
             }}>← Ideas</button>}
-            <div className={"companion-unplaced-list" + (ideaLayout === "board" ? " is-board" : "")}>
+            <div className={"companion-unplaced-list" + (ideaLayout === "board" ? " is-board" : "")} role="tabpanel" id={ideaCategoryTabsId+'-panel'} aria-labelledby={ideaCategoryTabsId+(activeIdeaCategory===null?'-all':'-category-'+activeIdeaCategory)} tabIndex={0}>
               {triageCards.length === 0 && <div className="companion-empty-note">No ideas match this view.</div>}
               {triageCards.map(card => {
                 const active = selected && selected.id === card.id;
@@ -16166,6 +16097,65 @@ const PageRanges = (() => {
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=PageRanges;
 
+function IdeaCategoryTabs({types,selected,onSelect,id}) {
+  const tabs=[{id:null,label:'All'},...types,{id:'unsorted',label:'Unsorted'}];
+  const strip=React.useRef(null);
+  React.useEffect(()=>{strip.current?.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});},[selected]);
+  return <div ref={strip} className="companion-idea-category-tabs" role="tablist" aria-label="Idea categories">
+    {tabs.map((tab,index)=><button type="button" role="tab" key={tab.id===null?'all':'category-'+tab.id}
+      id={id+(tab.id===null?'-all':'-category-'+tab.id)} aria-controls={id+'-panel'} aria-selected={selected===tab.id}
+      tabIndex={selected===tab.id?0:-1} onClick={()=>onSelect(tab.id)} onKeyDown={event=>{
+        const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:null;
+        if(next===null)return;event.preventDefault();onSelect(tabs[next].id);strip.current.querySelectorAll('[role=tab]')[next].focus({preventScroll:true});
+      }}>{tab.label}</button>)}
+  </div>;
+}
+
+function IdeaCategorySettings({categories,setCategories,scenes,showToast}) {
+  const [drafts,setDrafts]=React.useState({}),[newName,setNewName]=React.useState('');
+  const types=companionIdeaTypes(categories,scenes);
+  const allTypes=companionIdeaTypes(Object.fromEntries(Object.entries(categories||{}).map(([key,value])=>
+    [key,value&&typeof value==='object'?{...value,hidden:false}:value])),scenes);
+  const hidden=allTypes.filter(type=>categories?.[type.id]?.hidden);
+  const clean=value=>String(value||'').trim().replace(/\s+/g,' ');
+  const valid=(value,id)=>{const name=clean(value).toLocaleLowerCase();return !!name&&!['all','unsorted'].includes(name)&&!allTypes.some(type=>type.id!==id&&type.label.toLocaleLowerCase()===name);};
+  const rename=type=>{
+    const label=clean(drafts[type.id]);if(!valid(label,type.id))return;
+    setCategories(previous=>({...previous,[type.id]:{...(previous[type.id]&&typeof previous[type.id]==='object'?previous[type.id]:{}),label}}));
+    setDrafts(previous=>{const next={...previous};delete next[type.id];return next;});showToast?.('Idea category renamed');
+  };
+  const add=()=>{
+    const label=clean(newName);if(!valid(label,null))return;
+    const id='idea-custom-'+(window.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));
+    setCategories(previous=>({...previous,[id]:{label,createdAt:Date.now()}}));setNewName('');showToast?.('Idea category added');
+  };
+  const setHidden=(type,value)=>{
+    if(value&&!window.confirm('Remove "'+type.label+'" from category menus? Ideas with no other visible category will appear in Unsorted. Their text and tags stay saved. You can restore this category in Settings.'))return;
+    setCategories(previous=>({...previous,[type.id]:{...(previous[type.id]&&typeof previous[type.id]==='object'?previous[type.id]:{}),label:type.label,hidden:value}}));
+    showToast?.(value?'Idea category removed':'Idea category restored');
+  };
+  return <div className="settings-block settings-idea-categories">
+    <div className="settings-block-title">Idea categories</div>
+    <details className="companion-category-panel"><summary>Manage categories</summary><div className="companion-category-rows">
+      {types.map(type=>{const draft=Object.prototype.hasOwnProperty.call(drafts,type.id)?drafts[type.id]:type.label;return <div className="companion-category-row" key={type.id}>
+        <input aria-label={'Rename '+type.label} maxLength={60} value={draft} onChange={event=>setDrafts(previous=>({...previous,[type.id]:event.target.value}))}
+          onKeyDown={event=>{if(event.key==='Enter'&&!event.nativeEvent.isComposing){event.preventDefault();rename(type);}if(event.key==='Escape')setDrafts(previous=>{const next={...previous};delete next[type.id];return next;});}} />
+        <button type="button" disabled={!valid(draft,type.id)||clean(draft)===type.label} aria-label={'Save idea category '+type.label} onClick={()=>rename(type)}>Save</button>
+        <button type="button" aria-label={'Remove idea category '+type.label} onClick={()=>setHidden(type,true)}>Remove</button>
+      </div>;})}
+      <form className="companion-category-row" onSubmit={event=>{event.preventDefault();add();}}>
+        <input aria-label="New idea category name" placeholder="New category" maxLength={60} value={newName} onChange={event=>setNewName(event.target.value)} />
+        <button disabled={!valid(newName,null)}>Add category</button>
+      </form>
+    </div></details>
+    <details className="settings-removed-idea-categories"><summary>Removed categories ({hidden.length})</summary>
+      <div className="settings-archive-list">{hidden.map(type=><div className="settings-archive-row" key={type.id}>
+        <span className="settings-archive-title">{type.label}</span><button type="button" className="btn btn-secondary" aria-label={'Restore idea category '+type.label} onClick={()=>setHidden(type,false)}>Restore</button>
+      </div>)}{!hidden.length&&<p className="settings-muted-copy">No removed categories.</p>}</div>
+    </details>
+  </div>;
+}
+
 // Pure cents-based planning engine. No browser state or UI dependencies.
 const FilmFinance = (() => {
   const id = prefix => prefix + '-' + (globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -17239,7 +17229,7 @@ function App() {
           <SceneNotesTab sceneNotes={sceneNotes} setSceneNotes={setSceneNotes} sequences={sequences} setSequences={setSequences} showToast={showToast} />
         )}
         {activeTab === "settings" && (
-          <SettingsTab preproduction={preproduction} setPreproduction={setPreproduction} notionUrl={notionUrl} setNotionUrl={setNotionUrl} songs={songs} scenes={scenes} notecards={notecards} notes={notes} sequences={sequences} sceneNotes={sceneNotes} categoryNames={categoryNames} setCategoryNames={setCategoryNames} setIdeaCategoryNames={setIdeaCategoryNames} setSongs={setSongs} setScenes={setScenes} setNotecards={setNotecards} setNotes={setNotes} setSequences={setSequences} setSceneNotes={setSceneNotes} nowState={nowState} setNowState={setNowState} conversionReport={conversionReport} setConversionReport={setConversionReport} lastSynced={lastSynced} setPendingUpdate={setPendingUpdate} showToast={showToast} showAdvancedTabs={showAdvancedTabs} setShowAdvancedTabs={setShowAdvancedTabs} getCoordinatedState={getCoordinatedState} waitForLocalSave={waitForLocalSave} />
+          <SettingsTab ideaCategoryNames={ideaCategoryNames} preproduction={preproduction} setPreproduction={setPreproduction} notionUrl={notionUrl} setNotionUrl={setNotionUrl} songs={songs} scenes={scenes} notecards={notecards} notes={notes} sequences={sequences} sceneNotes={sceneNotes} categoryNames={categoryNames} setCategoryNames={setCategoryNames} setIdeaCategoryNames={setIdeaCategoryNames} setSongs={setSongs} setScenes={setScenes} setNotecards={setNotecards} setNotes={setNotes} setSequences={setSequences} setSceneNotes={setSceneNotes} nowState={nowState} setNowState={setNowState} conversionReport={conversionReport} setConversionReport={setConversionReport} lastSynced={lastSynced} setPendingUpdate={setPendingUpdate} showToast={showToast} showAdvancedTabs={showAdvancedTabs} setShowAdvancedTabs={setShowAdvancedTabs} getCoordinatedState={getCoordinatedState} waitForLocalSave={waitForLocalSave} />
         )}
       </div>
 
