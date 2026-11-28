@@ -2698,7 +2698,11 @@
         .companion-main-menu {
             display: grid;
             gap: 14px;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(var(--companion-menu-columns, 4), minmax(0, 1fr));
+        }
+        @media (max-width:650px) {
+            body:not(.pwa-build) .companion-main-menu { grid-template-columns:repeat(var(--companion-menu-compact-columns, 2), minmax(0, 1fr)); }
+            body:not(.pwa-build) .companion-menu-choice { overflow-wrap:anywhere; padding:12px 8px; }
         }
 
         .companion-picker-tab {
@@ -4117,6 +4121,7 @@
         .companion-idea-category-tabs { align-items:stretch; display:flex; gap:8px; margin:4px 0 8px; max-width:100%; min-width:0; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#E9AFCC transparent; -webkit-overflow-scrolling:touch; }
         .companion-idea-category-tabs button { background:var(--companion-hover); border:0; border-radius:4px; box-shadow:none; color:#000000; cursor:pointer; flex:0 0 auto; font:inherit; font-size:0.72rem; font-weight:800; letter-spacing:0; max-width:min(240px,75vw); min-height:40px; min-width:44px; overflow-wrap:anywhere; padding:10px 12px; text-align:center; text-transform:uppercase; white-space:normal; -webkit-text-fill-color:currentColor; }
         .companion-idea-category-tabs button[aria-selected=true] { background:var(--companion-active); }
+        .companion-idea-category-tabs button.is-drop-target { box-shadow:inset 0 0 0 2px #E668A7; }
         .companion-idea-category-tabs button:focus-visible { outline:2px solid #E9AFCC; outline-offset:-2px; }
         body.pwa-build .companion-idea-category-tabs button { font-size:12px; line-height:1.4; min-height:44px; color:#000000; -webkit-text-fill-color:currentColor; }
 
@@ -4266,6 +4271,8 @@
         .settings-section input:focus-visible, .settings-section textarea:focus-visible,
         .settings-section button:focus-visible, .settings-section summary:focus-visible { outline:2px solid #E9AFCC; outline-offset:2px; }
         .settings-section .pp-archive-group>summary { color:#C3578D; cursor:pointer; font-size:0.86rem; font-weight:800; min-height:44px; padding:12px 0; }
+        .settings-section-status { color:#C3578D; display:block; font-size:0.78rem; font-weight:400; margin-top:4px; }
+        .settings-companion-sections .settings-archive-row { border:0; border-bottom:1px solid var(--border-pink); padding:10px 0; }
         .companion-unplaced-list.is-board { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; max-height: none; overflow: visible; padding-right: 0; }
         .companion-unplaced-list.is-board .companion-unplaced-card { aspect-ratio: 1; min-width: 0; position: relative; }
         .companion-unplaced-list.is-board .companion-unplaced-card.is-active { aspect-ratio: auto; grid-column: 1 / -1; }
@@ -4276,6 +4283,7 @@
         .companion-unplaced-list.is-board .companion-unplaced-snippet { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
         .companion-idea-drag { color: #E5A5C4; cursor: grab; font-size: 1rem; line-height: 1; padding: 8px; position: absolute; right: 2px; top: 2px; user-select: none; }
         .companion-idea-drag:active { cursor: grabbing; }
+        body:not(.pwa-build) .companion-unplaced-card:not(.is-active) .companion-unplaced-card-main { padding-right:34px; }
         .companion-idea-mobile-order { display: none; }
         body.pwa-build .companion-unplaced-list.is-board .companion-unplaced-card { margin-bottom: 0; }
         @media (min-width: 380px) { body.pwa-build .companion-unplaced-list.is-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
@@ -4289,6 +4297,7 @@
         body.pwa-build .companion-idea-mobile-order button:disabled { opacity: 0.35; }
 
         .companion-unplaced-card {
+            position: relative;
             background: #FFFFFF;
             border: 1px solid var(--companion-line);
             border-radius: 5px;
@@ -4954,7 +4963,7 @@
         }
 
         body.pwa-build .companion-main-menu {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(var(--companion-menu-columns, 2), minmax(0, 1fr));
         }
 
         body.pwa-build .companion-notebook .companion-menu-choice,
@@ -5494,6 +5503,7 @@
             padding: 6px 10px !important;
         }
         .companion-notebook .companion-unplaced-tools .idea-focus-back { background: transparent !important; color: #000000 !important; }
+        .companion-notebook .companion-idea-tags input[type=radio] { appearance:auto !important; background:transparent !important; border:0 !important; border-radius:50% !important; box-shadow:none !important; flex:none; height:18px !important; min-height:18px !important; min-width:18px !important; padding:0 !important; width:18px !important; }
         .companion-notebook .companion-unplaced-tools .idea-focus-header .companion-archive-button { color: #F2C8DC !important; }
 
         .notecards-progress-toggle { color: #F2C8DC; max-width: min(280px, calc(100vw - 60px)); text-align: left; width: 280px; }
@@ -6037,7 +6047,7 @@ DBX.load();
 
 
 // --- SCRIPT RAIL V2 SHARED DATA LAYER ---------------------------------------
-const APP_VERSION = "1.3.14";
+const APP_VERSION = "1.3.15";
 const APP_BUILD = "PWA";
 const DEFAULT_NOTION_URL = "https://www.notion.so/3314237e26d081a887afd5c24e7c45a1";
 const PICKME_STATE_KEY = "pickme_state_v1";
@@ -6077,9 +6087,14 @@ const COMPANION_IDEA_TYPES = [
   { id:"payoff", label:"Payoff" },
   { id:"date_show", label:"Show Detail" }
 ];
+const COMPANION_SECTIONS = [
+  {id:"ideas",label:"Ideas"}, {id:"notecards",label:"Notecards"},
+  {id:"scene-list",label:"Scene List"}, {id:"progress",label:"Progress"}
+];
+const COMPANION_SECTION_ARCHIVED_PREFIX = "_companionSectionArchived_";
 function ideaTypeIdsFromRecord(card) {
   const source = Array.isArray(card && card.ideaTypes) ? card.ideaTypes : [card && card.ideaType];
-  return [...new Set(source.filter(id => typeof id === "string").map(id => id.trim()).filter(Boolean))];
+  return source.filter(id => typeof id === "string").map(id => id.trim()).filter(Boolean).slice(0, 1);
 }
 function companionIdeaTypes(names, scenes) {
   const labels = safeObject(names);
@@ -12377,6 +12392,19 @@ function SettingsTab({
         )}
       </div>
       <PPArchives records={preproduction} setRecords={setPreproduction} />
+      <details className="settings-block settings-foldout settings-companion-sections">
+        <summary>Companion sections</summary>
+        {COMPANION_SECTIONS.map(section => {
+          const archived = sequences?.[COMPANION_SECTION_ARCHIVED_PREFIX + section.id] === true;
+          return <div key={section.id} className="settings-archive-row">
+            <span className="settings-archive-title">{section.label}{archived && <span className="settings-section-status">Archived</span>}</span>
+            <button type="button" className="btn btn-secondary" aria-label={(archived ? "Restore " : "Archive ") + section.label + " section"} onClick={() => {
+              setSequences(previous => ({...previous, [COMPANION_SECTION_ARCHIVED_PREFIX + section.id]:!archived}));
+              showToast?.(section.label + (archived ? " restored to Companion" : " archived"));
+            }}>{archived ? "Restore" : "Archive"}</button>
+          </div>;
+        })}
+      </details>
       <IdeaCategorySettings categories={ideaCategoryNames} setCategories={setIdeaCategoryNames} scenes={scenes} showToast={showToast} />
       <div className="settings-block">
         <div className="settings-block-title">Dropbox Sync</div>
@@ -13259,14 +13287,18 @@ function companionIdeaTypeLabel(card, ideaTypes) {
 }
 
 function IdeaCategoryPicker({ types, selected, onChange, label }) {
-  const selectedIds = new Set(selected);
-  const summary = types.filter(type => selectedIds.has(type.id)).map(type => type.label).join(" · ") || "Unsorted";
-  return <details className="companion-idea-tags">
+  const groupId = React.useId();
+  const picker = React.useRef(null);
+  const selectedId = selected[0] || "";
+  const summary = types.find(type => type.id === selectedId)?.label || "No category";
+  const choose = id => { onChange(id ? [id] : []); if (picker.current) picker.current.open = false; };
+  return <details ref={picker} className="companion-idea-tags">
     <summary aria-label={label}>{summary}</summary>
     <div className="companion-idea-tag-options">
+      <label><input type="radio" name={groupId} checked={!selectedId} aria-label="No category" onChange={() => choose("")} />No category</label>
       {types.map(type => <label key={type.id}>
-        <input type="checkbox" checked={selectedIds.has(type.id)} aria-label={type.label}
-          onChange={() => onChange(selectedIds.has(type.id) ? selected.filter(id => id !== type.id) : [...selected, type.id])} />
+        <input type="radio" name={groupId} checked={selectedId === type.id} aria-label={type.label}
+          onChange={() => choose(type.id)} />
         {type.label}
       </label>)}
     </div>
@@ -14122,7 +14154,7 @@ function CompanionProgressWorkspace({ sequences, setSequences, showToast, initia
   </section>;
 }
 
-function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequences, setSequences, ideaCategoryNames, setIdeaCategoryNames, showToast, syncLabel, syncError }) {
+function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequences, setSequences, ideaCategoryNames, setIdeaCategoryNames, showToast, syncLabel, syncError, openSettings }) {
   const [sequenceFilter, setSequenceFilter] = React.useState(() => {
     const stored = localStorage.getItem("pickme_companion_sequence_focus");
     return SEQUENCE_ORDER.includes(stored) ? stored : "AUTO";
@@ -14138,6 +14170,13 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
   const [ideaLayout, setIdeaLayout] = React.useState(() => localStorage.getItem("pickme_ideas_layout") === "board" ? "board" : "list");
   const [dropIdeaId, setDropIdeaId] = React.useState(null);
   const draggedIdeaId = React.useRef(null);
+  const [draggingIdea, setDraggingIdea] = React.useState(false);
+  const visibleCompanionSections = COMPANION_SECTIONS.filter(section => sequences?.[COMPANION_SECTION_ARCHIVED_PREFIX + section.id] !== true);
+  React.useEffect(() => {
+    if (COMPANION_SECTIONS.some(section => section.id === companionMode) && sequences?.[COMPANION_SECTION_ARCHIVED_PREFIX + companionMode] === true) {
+      setCompanionMode("menu"); setActiveId(null); setFocusedNotecardId(null); setProgressFocusSceneId(null);
+    }
+  }, [companionMode, sequences]);
   const [tableSearch, setTableSearch] = React.useState("");
   const [tableSequence, setTableSequence] = React.useState("all");
   const [tableStatus, setTableStatus] = React.useState("all");
@@ -14762,6 +14801,14 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
     const target = triageCards[index + direction];
     if (index >= 0 && target) reorderIdeas(id, target.id);
   };
+  const dropIdeaOnCategory = categoryId => {
+    const id = draggedIdeaId.current;
+    if (APP_BUILD !== "DESKTOP" || !ideaCards.some(card => asId(card.id) === asId(id)) ||
+      (categoryId !== null && !ideaTypes.some(type => type.id === categoryId))) return;
+    patchCard(id, {ideaTypes:categoryId ? [categoryId] : [], ideaType:categoryId || ""});
+    draggedIdeaId.current = null; setDraggingIdea(false); setDropIdeaId(null);
+    showToast?.(categoryId ? "Moved to " + ideaTypes.find(type => type.id === categoryId).label : "Category removed");
+  };
   const clearNewIdeaDraft = () => {
     setDraftIdeaTitle("");
     setDraftIdeaDetails("");
@@ -14920,11 +14967,9 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
     <div className="companion-notebook">
       <div className={isMenuMode ? "companion-focus-bar is-menu-home" : "companion-focus-bar"}>
         {isMenuMode && (
-          <div className="companion-main-menu" aria-label="Companion menu">
-            <button type="button" className="companion-menu-choice" onClick={() => { setCompanionMode("ideas"); setActiveId(null); }}>Ideas</button>
-            <button type="button" className="companion-menu-choice" onClick={() => { setCompanionMode("notecards"); setFocusedNotecardId(null); setActiveId(null); }}>Notecards</button>
-            <button type="button" className="companion-menu-choice" onClick={() => { setCompanionMode("scene-list"); setActiveId(null); }}>Scene List</button>
-            <button type="button" className="companion-menu-choice" onClick={() => { setProgressFocusSceneId(null); setCompanionMode("progress"); setActiveId(null); }}>Progress</button>
+          <div className="companion-main-menu" aria-label="Companion menu" style={{"--companion-menu-columns":Math.min(APP_BUILD === "PWA" ? 2 : 4, Math.max(1, visibleCompanionSections.length)), "--companion-menu-compact-columns":Math.min(2, Math.max(1, visibleCompanionSections.length))}}>
+            {visibleCompanionSections.map(section => <button key={section.id} type="button" className="companion-menu-choice" onClick={() => { setCompanionMode(section.id); setActiveId(null); setFocusedNotecardId(null); setProgressFocusSceneId(null); }}>{section.label}</button>)}
+            {!visibleCompanionSections.length && <div className="companion-empty-note">All Companion sections are archived. <button type="button" className="companion-picker-tab" onClick={openSettings}>Settings</button></div>}
           </div>
         )}
 
@@ -14944,8 +14989,9 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
               <button type="button" className="companion-picker-tab is-active">Ideas</button>
               <button type="button" className="companion-picker-tab" onClick={() => { setCompanionMode("menu"); setActiveId(null); }}>Menu</button>
             </div>
-            <IdeaCategoryTabs types={ideaTypes} selected={activeIdeaCategory} onSelect={selectIdeaCategory} id={ideaCategoryTabsId} />
+            <IdeaCategoryTabs types={ideaTypes} selected={activeIdeaCategory} onSelect={selectIdeaCategory} id={ideaCategoryTabsId} dragging={draggingIdea} onDropIdea={dropIdeaOnCategory} />
             <details ref={newIdeaPanelRef} className="companion-new-idea-panel" onToggle={event => {
+              if (event.target !== event.currentTarget) return;
               const open = event.currentTarget.open;
               setIsCreatingIdea(open);
               if (open) {
@@ -14970,8 +15016,8 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
                     onChange={e => setDraftIdeaTitle(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); saveNewIdea(); } }}
                     placeholder="Idea title" aria-label="New idea name" />
-                <div className="idea-focus-category"><span>Categories</span>
-                  <IdeaCategoryPicker types={ideaTypes} selected={draftIdeaTypes} onChange={setDraftIdeaTypes} label="New idea categories" />
+                <div className="idea-focus-category"><span>Category</span>
+                  <IdeaCategoryPicker types={ideaTypes} selected={draftIdeaTypes} onChange={setDraftIdeaTypes} label="New idea category" />
                 </div>
                 {!draftIdeaHasTable && <details className="notecard-details idea-notes" open>
                   <summary>Notes</summary>
@@ -15030,9 +15076,12 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
                 const snippet = companionSnippet(card);
                 return (
                   <article key={card.id} className={"companion-unplaced-card" + (card.cardTable ? " has-table" : "") + (active ? " is-active" : "") + (dropIdeaId === card.id ? " is-drop-target" : "")}
-                    onDragOver={event => { if (ideaLayout === "board" && draggedIdeaId.current && draggedIdeaId.current !== card.id) { event.preventDefault(); setDropIdeaId(card.id); } }}
+                    draggable={APP_BUILD === "DESKTOP" && !active}
+                    onDragStart={event => { if (APP_BUILD !== "DESKTOP" || active) return; draggedIdeaId.current = card.id; setDraggingIdea(true); event.dataTransfer.setData("text/plain", card.id); event.dataTransfer.effectAllowed = "move"; }}
+                    onDragEnd={() => { draggedIdeaId.current = null; setDraggingIdea(false); setDropIdeaId(null); }}
+                    onDragOver={event => { if (APP_BUILD === "DESKTOP" && ideaLayout === "board" && draggedIdeaId.current && draggedIdeaId.current !== card.id) { event.preventDefault(); setDropIdeaId(card.id); } }}
                     onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) setDropIdeaId(null); }}
-                    onDrop={event => { if (!draggedIdeaId.current) return; event.preventDefault(); reorderIdeas(draggedIdeaId.current, card.id); draggedIdeaId.current = null; setDropIdeaId(null); }}>
+                    onDrop={event => { if (APP_BUILD !== "DESKTOP" || ideaLayout !== "board" || !draggedIdeaId.current) return; event.preventDefault(); reorderIdeas(draggedIdeaId.current, card.id); draggedIdeaId.current = null; setDraggingIdea(false); setDropIdeaId(null); }}>
                     {active ? <div className="idea-focus-header">
                       <input className="idea-focus-title" value={titleDraftValueFor(card)}
                         onChange={event => setTitleDrafts(prev => ({ ...prev, [card.id]:event.target.value }))}
@@ -15053,11 +15102,10 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
                       <span className="companion-unplaced-title">{card.title || "Untitled"}</span>
                       {snippet && <span className="companion-unplaced-snippet">{snippet}</span>}
                     </button>}
-                    {ideaLayout === "board" && !active && <>
-                      <span className="companion-idea-drag" role="button" tabIndex="0" draggable="true" title="Drag to reorder idea" aria-label={"Drag to reorder " + (card.title || "idea")}
-                        onDragStart={event => { draggedIdeaId.current = card.id; event.dataTransfer.setData("text/plain", card.id); event.dataTransfer.effectAllowed = "move"; }}
-                        onDragEnd={() => { draggedIdeaId.current = null; setDropIdeaId(null); }}
+                    {APP_BUILD === "DESKTOP" && !active && <span className="companion-idea-drag" role="button" tabIndex="0" draggable="true" title="Drag to reorder or change category" aria-label={"Drag to reorder " + (card.title || "idea")}
                         onKeyDown={event => { if (event.key === "ArrowUp" || event.key === "ArrowLeft") { event.preventDefault(); moveIdea(card.id, -1); } else if (event.key === "ArrowDown" || event.key === "ArrowRight") { event.preventDefault(); moveIdea(card.id, 1); } }}>{"\u22EE\u22EE"}</span>
+                    }
+                    {APP_BUILD === "PWA" && ideaLayout === "board" && !active && <>
                       <div className="companion-idea-mobile-order">
                         <button type="button" disabled={triageCards[0]?.id === card.id} onClick={() => moveIdea(card.id, -1)} aria-label={"Move " + (card.title || "idea") + " earlier"} title="Move earlier">{"\u2191"}</button>
                         <button type="button" disabled={triageCards[triageCards.length - 1]?.id === card.id} onClick={() => moveIdea(card.id, 1)} aria-label={"Move " + (card.title || "idea") + " later"} title="Move later">{"\u2193"}</button>
@@ -15065,9 +15113,9 @@ function ScriptCompanionTab({ scenes, setScenes, notecards, setNotecards, sequen
                     </>}
                     {active && (
                       <div className="companion-unplaced-actions">
-                        <div className="idea-focus-category"><span>Categories</span>
+                        <div className="idea-focus-category"><span>Category</span>
                           <IdeaCategoryPicker types={ideaTypes} selected={companionIdeaTypeIds(card, ideaTypes)}
-                            onChange={ids => patchCard(card.id, { ideaTypes:ids, ideaType:ids[0] || "" })} label="Idea categories" />
+                            onChange={ids => patchCard(card.id, { ideaTypes:ids.slice(0, 1), ideaType:ids[0] || "" })} label="Idea category" />
                         </div>
                         {!card.cardTable && <details className="notecard-details idea-notes" open>
                           <summary>Notes</summary>
@@ -16128,13 +16176,22 @@ const PageRanges = (() => {
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=PageRanges;
 
-function IdeaCategoryTabs({types,selected,onSelect,id}) {
+function IdeaCategoryTabs({types,selected,onSelect,id,dragging=false,onDropIdea}) {
   const tabs=[{id:null,label:'All'},...types];
   const strip=React.useRef(null);
+  const [dropTarget,setDropTarget]=React.useState(null);
+  const canDrop=APP_BUILD==='DESKTOP'&&dragging;
+  React.useEffect(()=>{if(!canDrop)setDropTarget(null);},[canDrop]);
   React.useEffect(()=>{strip.current?.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});},[selected]);
-  return <div ref={strip} className="companion-idea-category-tabs" role="tablist" aria-label="Idea categories">
+  return <div ref={strip} className="companion-idea-category-tabs" role="tablist" aria-label="Idea categories"
+    onDragOver={event=>{if(!canDrop)return;const bounds=event.currentTarget.getBoundingClientRect();const x=event.clientX;event.currentTarget.scrollLeft+=x<bounds.left+16?-24:x>bounds.right-16?24:0;}}
+    onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget))setDropTarget(null);}}>
     {tabs.map((tab,index)=><button type="button" role="tab" key={tab.id===null?'all':'category-'+tab.id}
       id={id+(tab.id===null?'-all':'-category-'+tab.id)} aria-controls={id+'-panel'} aria-selected={selected===tab.id}
+      className={canDrop&&dropTarget===index?'is-drop-target':undefined}
+      title={canDrop?(tab.id===null?'Remove category':'Move to '+tab.label):undefined}
+      onDragOver={event=>{if(!canDrop)return;event.preventDefault();event.dataTransfer.dropEffect='move';setDropTarget(index);}}
+      onDrop={event=>{if(!canDrop)return;event.preventDefault();event.stopPropagation();setDropTarget(null);onDropIdea?.(tab.id);}}
       tabIndex={selected===tab.id?0:-1} onClick={()=>onSelect(tab.id)} onKeyDown={event=>{
         const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:null;
         if(next===null)return;event.preventDefault();onSelect(tabs[next].id);strip.current.querySelectorAll('[role=tab]')[next].focus({preventScroll:true});
@@ -17229,7 +17286,7 @@ function App() {
           {syncLabel}
         </div>
         {activeTab === "companion" && (
-          <ScriptCompanionTab scenes={scenes} setScenes={setScenes} notecards={notecards} setNotecards={setNotecards} sequences={sequences} setSequences={setSequences} ideaCategoryNames={ideaCategoryNames} setIdeaCategoryNames={setIdeaCategoryNames} showToast={showToast} syncLabel={syncLabel} syncError={syncError} />
+          <ScriptCompanionTab scenes={scenes} setScenes={setScenes} notecards={notecards} setNotecards={setNotecards} sequences={sequences} setSequences={setSequences} ideaCategoryNames={ideaCategoryNames} setIdeaCategoryNames={setIdeaCategoryNames} showToast={showToast} syncLabel={syncLabel} syncError={syncError} openSettings={() => setActiveTab("settings")} />
         )}
         {activeTab === "preproduction" && <PreproductionTab records={preproduction} setRecords={setPreproduction} showToast={showToast} waitForLocalSave={waitForLocalSave} />}
         {activeTab === "script" && (
